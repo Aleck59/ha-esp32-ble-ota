@@ -8,8 +8,6 @@ flash:
     entity:
       integration: esp32_ble_ota
       domain: update
-    device:
-      integration: esp32_ble_ota
   fields:
     url:
       name: Firmware URL
