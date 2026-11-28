@@ -1,0 +1,42 @@
+flash:
+  name: Flash firmware over BLE OTA
+  description: >-
+    Flash an ESP-IDF .ota.bin image over Bluetooth (local adapter or ESPHome
+    Bluetooth Proxy) to one or more ESP32 BLE OTA devices. If neither url nor
+    file_path is given, flashes the latest configured GitHub release.
+  target:
+    entity:
+      integration: esp32_ble_ota
+      domain: update
+    device:
+      integration: esp32_ble_ota
+  fields:
+    url:
+      name: Firmware URL
+      description: Direct HTTP(S) URL to firmware.ota.bin
+      example: "https://github.com/Aleck59/domofon-button/releases/latest/download/firmware.ota.bin"
+      selector:
+        text:
+    file_path:
+      name: Local file path
+      description: Path to firmware.ota.bin on the Home Assistant host (e.g. /config/www/firmware.ota.bin)
+      example: "/config/www/domofon-h2.ota.bin"
+      selector:
+        text:
+    password:
+      name: OTA password override
+      description: Optional password override for this flash session
+      selector:
+        text:
+          type: password
+    wait_timeout:
+      name: Wakeup wait timeout (seconds)
+      description: >-
+        How long to wait for a sleeping battery device (such as Domofon Button)
+        to enter BLE OTA mode and advertise over Bluetooth.
+      default: 90
+      selector:
+        number:
+          min: 0
+          max: 600
+          unit_of_measurement: s

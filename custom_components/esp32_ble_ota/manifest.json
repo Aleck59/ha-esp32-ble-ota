@@ -1,0 +1,30 @@
+{
+  "domain": "esp32_ble_ota",
+  "name": "ESP32 BLE OTA",
+  "bluetooth": [
+    {
+      "service_uuid": "424f5441-0001-1000-8000-00805f9b34fb"
+    },
+    {
+      "local_name": "SMART OSMOS"
+    },
+    {
+      "local_name": "DOMOFON BTN"
+    }
+  ],
+  "codeowners": [
+    "@Aleck59"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "bluetooth_adapters"
+  ],
+  "documentation": "https://github.com/Aleck59/ha-esp32-ble-ota",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/Aleck59/ha-esp32-ble-ota/issues",
+  "requirements": [
+    "bleak-retry-connector>=3.5.0"
+  ],
+  "version": "1.0.0"
+}

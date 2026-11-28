@@ -1,0 +1,73 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "ESP32 BLE OTA",
+        "description": "Выберите Bluetooth-устройство или введите его MAC-адрес вручную (удобно для спящих батарейных устройств вроде кнопки домофона).",
+        "data": {
+          "address": "Bluetooth-устройство"
+        }
+      },
+      "bluetooth_confirm": {
+        "title": "Настройка {name}",
+        "description": "Укажите пароль BLE OTA и (опционально) репозиторий GitHub для проверки релизов ({address}).",
+        "data": {
+          "name": "Название устройства",
+          "password": "Пароль OTA",
+          "github_repo": "Репозиторий GitHub (owner/repo, необязательно)",
+          "asset_pattern": "Маска файла прошивки в релизе"
+        }
+      },
+      "manual": {
+        "title": "Добавить устройство по MAC-адресу",
+        "description": "Введите Bluetooth MAC-адрес (AA:BB:CC:DD:EE:FF). Батарейное устройство может спать прямо сейчас.",
+        "data": {
+          "address": "Bluetooth MAC-адрес",
+          "name": "Название устройства",
+          "password": "Пароль OTA",
+          "github_repo": "Репозиторий GitHub (owner/repo, необязательно)",
+          "asset_pattern": "Маска файла прошивки в релизе"
+        }
+      }
+    },
+    "error": {
+      "invalid_mac": "Неверный формат MAC-адреса (ожидается AA:BB:CC:DD:EE:FF)"
+    },
+    "abort": {
+      "already_configured": "Это устройство уже добавлено"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Настройки ESP32 BLE OTA",
+        "data": {
+          "password": "Пароль OTA",
+          "github_repo": "Репозиторий GitHub (owner/repo, необязательно)",
+          "asset_pattern": "Маска файла прошивки в релизе",
+          "chunk_size": "Размер блока BLE (байт, 64–500)",
+          "window_size": "Размер окна передачи (1–16)",
+          "wait_timeout": "Ожидание пробуждения устройства (сек)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "update": {
+      "firmware": {
+        "name": "Прошивка"
+      }
+    },
+    "sensor": {
+      "ota_status": {
+        "name": "Статус OTA"
+      },
+      "last_error": {
+        "name": "Последняя ошибка OTA"
+      },
+      "rssi": {
+        "name": "Уровень сигнала"
+      }
+    }
+  }
+}

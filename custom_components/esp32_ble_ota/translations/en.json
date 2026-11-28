@@ -1,0 +1,73 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "ESP32 BLE OTA",
+        "description": "Select a Bluetooth device or enter its MAC address manually (recommended for sleeping battery devices).",
+        "data": {
+          "address": "Bluetooth device"
+        }
+      },
+      "bluetooth_confirm": {
+        "title": "Configure {name}",
+        "description": "Set the BLE OTA password and optional GitHub repository for automatic release checks ({address}).",
+        "data": {
+          "name": "Device name",
+          "password": "OTA password",
+          "github_repo": "GitHub repository (owner/repo, optional)",
+          "asset_pattern": "Release asset filename pattern"
+        }
+      },
+      "manual": {
+        "title": "Add device by MAC address",
+        "description": "Enter the Bluetooth MAC address (AA:BB:CC:DD:EE:FF). Battery devices do not need to be awake right now.",
+        "data": {
+          "address": "Bluetooth MAC address",
+          "name": "Device name",
+          "password": "OTA password",
+          "github_repo": "GitHub repository (owner/repo, optional)",
+          "asset_pattern": "Release asset filename pattern"
+        }
+      }
+    },
+    "error": {
+      "invalid_mac": "Invalid MAC address format (expected AA:BB:CC:DD:EE:FF)"
+    },
+    "abort": {
+      "already_configured": "This device is already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "ESP32 BLE OTA Settings",
+        "data": {
+          "password": "OTA password",
+          "github_repo": "GitHub repository (owner/repo, optional)",
+          "asset_pattern": "Release asset filename pattern",
+          "chunk_size": "BLE chunk size (bytes, 64–500)",
+          "window_size": "Sliding window size (1–16)",
+          "wait_timeout": "Wakeup wait timeout (seconds)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "update": {
+      "firmware": {
+        "name": "Firmware"
+      }
+    },
+    "sensor": {
+      "ota_status": {
+        "name": "OTA status"
+      },
+      "last_error": {
+        "name": "Last OTA error"
+      },
+      "rssi": {
+        "name": "Signal strength"
+      }
+    }
+  }
+}
