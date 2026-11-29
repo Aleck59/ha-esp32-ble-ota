@@ -56,12 +56,19 @@ class BleOtaUpdateEntity(CoordinatorEntity[BleOtaCoordinator], UpdateEntity):
 
     @property
     def installed_version(self) -> str | None:
-        return self.coordinator.installed_version
+        if self.coordinator.installed_version:
+            return self.coordinator.installed_version.lstrip("vV")
+        # If GitHub release is known but device hasn't been probed/flashed yet
+        # (e.g., sleeping battery device), return "0.0.0" so Home Assistant
+        # shows the Update entity as available instead of "unknown".
+        if self.coordinator.data is not None:
+            return "0.0.0"
+        return None
 
     @property
     def latest_version(self) -> str | None:
         if self.coordinator.data is not None:
-            return self.coordinator.data.version
+            return self.coordinator.data.version.lstrip("vV")
         return self.coordinator.installed_version
 
     @property

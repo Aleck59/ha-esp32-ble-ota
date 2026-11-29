@@ -36,7 +36,7 @@ from .const import (
     DEFAULT_WAIT_TIMEOUT,
     DEFAULT_WINDOW_SIZE,
     DOMAIN,
-    GITHUB_POLL_INTERVAL_HOURS,
+    GITHUB_POLL_INTERVAL_MINUTES,
     STATE_CONNECTING,
     STATE_DONE,
     STATE_ERROR,
@@ -69,7 +69,7 @@ class BleOtaCoordinator(DataUpdateCoordinator[ReleaseInfo | None]):
             hass,
             _LOGGER,
             name=f"{DOMAIN}_{entry.data[CONF_ADDRESS]}",
-            update_interval=timedelta(hours=GITHUB_POLL_INTERVAL_HOURS),
+            update_interval=timedelta(minutes=GITHUB_POLL_INTERVAL_MINUTES),
         )
         self.entry = entry
         self.address: str = entry.data[CONF_ADDRESS].upper()
@@ -161,9 +161,40 @@ class BleOtaCoordinator(DataUpdateCoordinator[ReleaseInfo | None]):
             self.last_error = error
         self.async_update_listeners()
 
+    async def _async_try_read_installed_version(self) -> None:
+        """Best-effort read of current firmware revision over BLE if device is awake."""
+        if self.installed_version or self._flash_lock.locked():
+            return
+        ble_device = bluetooth.async_ble_device_from_address(
+            self.hass, self.address, connectable=True
+        )
+        if ble_device is None:
+            return
+        try:
+            client = await establish_connection(
+                BleakClient, ble_device, self.device_name, max_attempts=1
+            )
+            try:
+                rev = await read_firmware_revision(client)
+                if rev:
+                    self.installed_version = rev.lstrip("vV")
+                    await self._async_save_state()
+            finally:
+                try:
+                    await client.disconnect()
+                except Exception:
+                    pass
+        except Exception as err:
+            _LOGGER.debug(
+                "Could not probe BLE firmware revision for %s: %s",
+                self.device_name,
+                err,
+            )
+
     async def _async_update_data(self) -> ReleaseInfo | None:
         """Fetch latest release metadata from GitHub (if configured)."""
         self._refresh_rssi()
+        await self._async_try_read_installed_version()
         repo = self.github_repo
         if not repo:
             return None
