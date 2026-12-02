@@ -110,6 +110,9 @@ class BleOtaUpdateEntity(CoordinatorEntity[BleOtaCoordinator], UpdateEntity):
                 "Use the esp32_ble_ota.flash action with a url or file_path."
             )
         try:
-            await self.coordinator.async_flash_url(release.download_url)
+            await self.coordinator.async_flash_url(
+                release.download_url,
+                target_version=release.version,
+            )
         except BleOtaError as err:
             raise HomeAssistantError(str(err)) from err

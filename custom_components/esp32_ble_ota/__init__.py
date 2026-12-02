@@ -107,6 +107,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                             coord.data.download_url,
                             password_override=password,
                             wait_timeout_override=wait_timeout,
+                            target_version=coord.data.version,
                         )
                     else:
                         raise HomeAssistantError(

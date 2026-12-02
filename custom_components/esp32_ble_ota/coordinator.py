@@ -9,6 +9,7 @@ from datetime import timedelta
 import fnmatch
 import logging
 from pathlib import Path
+import re
 from typing import Any
 
 from bleak import BleakClient
@@ -48,6 +49,12 @@ from .protocol import BleOtaError, FirmwareInfo, flash_over_ble, read_firmware_r
 
 _LOGGER = logging.getLogger(__name__)
 STORAGE_VERSION = 1
+_ESPHOME_VER_RE = re.compile(r"^20\d{2}\.\d+\.\d+")
+
+
+def _is_esphome_core_version(version: str | None) -> bool:
+    """Return True if version looks like an ESPHome core version (e.g. 2026.11.2)."""
+    return bool(version and _ESPHOME_VER_RE.match(version.strip().lstrip("vV")))
 
 
 @dataclass
@@ -135,7 +142,13 @@ class BleOtaCoordinator(DataUpdateCoordinator[ReleaseInfo | None]):
         """Restore last known installed version from HA storage."""
         stored = await self._store.async_load()
         if isinstance(stored, dict):
-            self.installed_version = stored.get("installed_version")
+            ver = stored.get("installed_version")
+            if isinstance(ver, str) and ver and not _is_esphome_core_version(ver):
+                self.installed_version = ver.lstrip("vV")
+            elif ver:
+                # Discard ESPHome core version (e.g. 2026.11.2) saved from esp_app_desc
+                self.installed_version = None
+                await self._async_save_state()
         self._refresh_rssi()
 
     async def _async_save_state(self) -> None:
@@ -308,6 +321,7 @@ class BleOtaCoordinator(DataUpdateCoordinator[ReleaseInfo | None]):
         password_override: str | None = None,
         wait_timeout_override: int | None = None,
         progress_cb: Callable[[int], None] | None = None,
+        target_version: str | None = None,
     ) -> FirmwareInfo:
         """Flash raw .ota.bin bytes to the device over Bluetooth."""
         if self._flash_lock.locked():
@@ -358,8 +372,16 @@ class BleOtaCoordinator(DataUpdateCoordinator[ReleaseInfo | None]):
                     except Exception:
                         pass
 
-                if info.version:
-                    self.installed_version = info.version
+                if target_version:
+                    self.installed_version = target_version.lstrip("vV")
+                    await self._async_save_state()
+                elif info.version and not _is_esphome_core_version(info.version):
+                    self.installed_version = info.version.lstrip("vV")
+                    await self._async_save_state()
+                else:
+                    # Manual flash without release tag: don't store ESPHome core version
+                    # (e.g. 2026.11.2); let next BLE probe read DIS firmware_version.
+                    self.installed_version = None
                     await self._async_save_state()
                 self._set_status(STATE_DONE, progress=100, error=None)
                 return info
@@ -376,6 +398,7 @@ class BleOtaCoordinator(DataUpdateCoordinator[ReleaseInfo | None]):
         password_override: str | None = None,
         wait_timeout_override: int | None = None,
         progress_cb: Callable[[int], None] | None = None,
+        target_version: str | None = None,
     ) -> FirmwareInfo:
         """Download firmware from an HTTP(S) URL and flash it over BLE."""
         session = async_get_clientsession(self.hass)
@@ -387,6 +410,7 @@ class BleOtaCoordinator(DataUpdateCoordinator[ReleaseInfo | None]):
             password_override=password_override,
             wait_timeout_override=wait_timeout_override,
             progress_cb=progress_cb,
+            target_version=target_version,
         )
 
     async def async_flash_file(
