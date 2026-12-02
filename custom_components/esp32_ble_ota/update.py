@@ -50,7 +50,7 @@ class BleOtaUpdateEntity(CoordinatorEntity[BleOtaCoordinator], UpdateEntity):
             identifiers={(DOMAIN, coordinator.address)},
             connections={(CONNECTION_BLUETOOTH, coordinator.address)},
             name=coordinator.device_name,
-            manufacturer="ESPHome / Aleck59",
+            manufacturer="ESPHome",
             model="ESP32 BLE OTA",
         )
 

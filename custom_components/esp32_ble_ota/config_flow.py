@@ -35,20 +35,6 @@ from .const import (
 MAC_RE = re.compile(r"^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$")
 MANUAL_SENTINEL = "__manual__"
 
-# Preset GitHub repos for known devices (user can freely edit or clear)
-KNOWN_REPOS: dict[str, tuple[str, str]] = {
-    "SMART OSMOS": ("Aleck59/smart_osmos", "*ota.bin"),
-    "DOMOFON BTN": ("Aleck59/domofon-button", "*ota.bin"),
-}
-
-
-def _preset_for_name(name: str) -> tuple[str, str]:
-    upper = name.upper()
-    for prefix, preset in KNOWN_REPOS.items():
-        if upper.startswith(prefix):
-            return preset
-    return ("", DEFAULT_ASSET_PATTERN)
-
 
 class BleOtaConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for ESP32 BLE OTA."""
@@ -84,7 +70,6 @@ class BleOtaConfigFlow(ConfigFlow, domain=DOMAIN):
         assert self._discovery is not None
         address = self._discovery.address.upper()
         default_name = self._discovery.name or address
-        default_repo, default_pattern = _preset_for_name(default_name)
 
         if user_input is not None:
             return self.async_create_entry(
@@ -104,8 +89,8 @@ class BleOtaConfigFlow(ConfigFlow, domain=DOMAIN):
             {
                 vol.Required(CONF_NAME, default=default_name): str,
                 vol.Optional(CONF_PASSWORD, default=DEFAULT_PASSWORD): str,
-                vol.Optional(CONF_GITHUB_REPO, default=default_repo): str,
-                vol.Optional(CONF_ASSET_PATTERN, default=default_pattern): str,
+                vol.Optional(CONF_GITHUB_REPO, default=""): str,
+                vol.Optional(CONF_ASSET_PATTERN, default=DEFAULT_ASSET_PATTERN): str,
             }
         )
         return self.async_show_form(
@@ -160,7 +145,7 @@ class BleOtaConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_manual(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Manual MAC entry (ideal for sleeping battery devices like domofon-button)."""
+        """Manual MAC entry (ideal for sleeping battery devices)."""
         errors: dict[str, str] = {}
         if user_input is not None:
             address = user_input[CONF_ADDRESS].strip().upper().replace("-", ":")
@@ -185,7 +170,7 @@ class BleOtaConfigFlow(ConfigFlow, domain=DOMAIN):
         schema = vol.Schema(
             {
                 vol.Required(CONF_ADDRESS): str,
-                vol.Required(CONF_NAME, default="DOMOFON BTN"): str,
+                vol.Required(CONF_NAME): str,
                 vol.Optional(CONF_PASSWORD, default=DEFAULT_PASSWORD): str,
                 vol.Optional(CONF_GITHUB_REPO, default=""): str,
                 vol.Optional(CONF_ASSET_PATTERN, default=DEFAULT_ASSET_PATTERN): str,
